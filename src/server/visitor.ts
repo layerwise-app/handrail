@@ -2,7 +2,7 @@ import { lt, sql } from 'drizzle-orm';
 import { db } from '~/db';
 import { counter } from '~/db/schema';
 import { config } from '~/handrail.config';
-import { ensureReady, getMeta } from './store';
+import { getMeta, readOrRecover } from './store';
 
 let secret: string | null = null;
 
@@ -11,8 +11,10 @@ let secret: string | null = null;
  * hash of the address and browser. The key never leaves the database.
  */
 export async function visitorKey(request: Request): Promise<string> {
-  await ensureReady();
-  secret ??= await getMeta('visitor_secret');
+  secret ??= await readOrRecover(
+    () => getMeta('visitor_secret'),
+    (value) => !value
+  );
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
     'raw',

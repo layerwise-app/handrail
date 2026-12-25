@@ -10,6 +10,10 @@ for (const folder of readdirSync('drizzle').sort())
 
 /** Every statement that changed something, for tests that expect none. */
 export const writes: string[] = [];
+/** Every statement, for tests that count them. */
+export const statements: string[] = [];
+/** Set `matches` to make some statements fail, as a full or busy database would. */
+export const fault: { matches?: (sql: string, values: SQLInputValue[]) => boolean } = {};
 
 class Statement {
   constructor(
@@ -20,7 +24,9 @@ class Statement {
     return new Statement(this.sql, values);
   }
   private run_(asArrays: boolean) {
+    statements.push(this.sql);
     if (!/^\s*select/i.test(this.sql)) writes.push(this.sql);
+    if (fault.matches?.(this.sql, this.values)) throw new Error('The database is busy');
     const statement = sqlite.prepare(this.sql);
     statement.setReturnArrays(asArrays);
     return statement.all(...this.values);

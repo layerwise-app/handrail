@@ -14,7 +14,8 @@ import {
   getEngine,
   getMeta,
   publishedChanges,
-  publishedRows
+  publishedRows,
+  readOrRecover
 } from './store';
 
 /*
@@ -30,8 +31,10 @@ export type ContentsSection = {
   articles: { slug: string; title: string; path: string }[];
 };
 
-export async function getContents(): Promise<ContentsSection[]> {
-  await ensureReady();
+export const getContents = () =>
+  readOrRecover(readContents, (sections) => !sections.length);
+
+async function readContents(): Promise<ContentsSection[]> {
   const [sections, rows] = await Promise.all([
     db.select().from(section).orderBy(section.position),
     db
@@ -64,7 +67,11 @@ export async function getContents(): Promise<ContentsSection[]> {
 
 export async function getShell() {
   const contents = await getContents();
-  return { contents, indexVersion: (await getMeta('index_version')) ?? '' };
+  const indexVersion = await readOrRecover(
+    () => getMeta('index_version'),
+    (value) => !value
+  );
+  return { contents, indexVersion: indexVersion ?? '' };
 }
 
 /** The newest changes, and the drawing on the home page. */
@@ -129,11 +136,19 @@ export type ArticleResult =
   | { type: 'moved'; path: string }
   | { type: 'missing' };
 
-export async function getArticle(
+export const getArticle = (
+  slug: string,
+  kind: 'help' | 'developer'
+): Promise<ArticleResult> =>
+  readOrRecover(
+    () => readArticle(slug, kind),
+    (result) => result.type === 'missing'
+  );
+
+async function readArticle(
   slug: string,
   kind: 'help' | 'developer'
 ): Promise<ArticleResult> {
-  await ensureReady();
   if (kind === 'developer' && !config.parts.developers)
     return { type: 'missing' };
   const [row] = await db
@@ -159,9 +174,11 @@ export async function getArticle(
       ? { type: 'missing' }
       : { type: 'moved', path: articlePath(row.kind, row.slug) };
   const blocks = parseMarkdown(row.body);
-  const slugs = (
-    JSON.parse((await getMeta('related')) ?? '{}') as Record<string, string[]>
-  )[row.slug];
+  const saved = await readOrRecover(
+    () => getMeta('related'),
+    (value) => !value
+  );
+  const slugs = (JSON.parse(saved ?? '{}') as Record<string, string[]>)[row.slug];
   const engine = slugs?.length ? await getEngine() : null;
   const related = (slugs ?? []).flatMap((other) => {
     const found = engine?.index.articles.find(
@@ -241,9 +258,8 @@ export type ChangeItem = {
 };
 
 export async function getChanges(limit?: number): Promise<ChangeItem[]> {
-  await ensureReady();
   if (!config.parts.changelog) return [];
-  const rows = await publishedChanges();
+  const rows = await readOrRecover(publishedChanges, (found) => !found.length);
   return rows
     .slice(0, limit)
     .map(({ slug, date, type, area, title, summary }) => ({
@@ -257,12 +273,15 @@ export async function getChanges(limit?: number): Promise<ChangeItem[]> {
 }
 
 export async function getChange(slug: string) {
-  await ensureReady();
   if (!config.parts.changelog) return null;
-  const [row] = await db
-    .select()
-    .from(change)
-    .where(and(eq(change.slug, slug), eq(change.status, 'published')));
+  const [row] = await readOrRecover(
+    () =>
+      db
+        .select()
+        .from(change)
+        .where(and(eq(change.slug, slug), eq(change.status, 'published'))),
+    (rows) => !rows.length
+  );
   if (!row) return null;
   const blocks = parseMarkdown(row.body);
   const all = await getChanges();

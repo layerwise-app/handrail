@@ -32,7 +32,7 @@ The files in `src/content` fill an empty database once. After that, the database
 
 1. Change the files in `src/content` (the table below).
 2. Run `pnpm sample:reset`. It empties the articles, changelog, searches, and feedback in your local database only, and keeps the accounts.
-3. Open the site. It fills itself again from the files. If the old text is still there, restart the preview.
+3. Open the site. It fills itself again from the files.
 4. Run `pnpm test`. It checks that no link is broken and that prices, part numbers, and filter life agree everywhere. For your own product, change the facts in `tests/facts.test.ts` and the questions in `tests/search.test.ts`.
 
 | What | Where |

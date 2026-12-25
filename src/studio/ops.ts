@@ -26,7 +26,7 @@ import { writeMarkdown } from '~/markdown/write';
 import { buildRecords } from '~/search/records';
 import { emailsToday, sendMail } from '~/server/mail';
 import { assetsFor } from '~/server/public';
-import { articlePath, digest, ensureReady, getEngine, rebuildIndex } from '~/server/store';
+import { articlePath, digest, getEngine, rebuildIndex, recover } from '~/server/store';
 import { HOUR, withinLimit } from '~/server/visitor';
 import { makeZip } from '~/server/zip';
 import { findProblems } from './checks';
@@ -1231,6 +1231,7 @@ export async function runOp(
   if (!actor) throw new InputError('Sign in to continue.');
   if (actor.role !== 'owner' && (actor.role !== 'writer' || found.role === 'owner'))
     throw new InputError('Only an owner can do this.');
-  await ensureReady();
+  // The studio can afford to ask the database each time, and it writes.
+  await recover();
   return (await found.run(input, actor)) ?? none;
 }

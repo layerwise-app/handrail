@@ -213,16 +213,15 @@ export function FigureView({
     >
       <div className='figure-box'>
         <Picture figure={figure} link={link ?? own} isEager={isEager} />
-        <button
-          type='button'
-          className='figure-zoom'
-          aria-label='Enlarge the picture'
-          onClick={() => setIsOpen(true)}
-        >
-          <Icon name='zoom' />
+      </div>
+      {/* Under the picture, so it never covers a part or a number. */}
+      <div className='figure-foot'>
+        {figure.caption ? <figcaption>{figure.caption}</figcaption> : null}
+        <button type='button' className='figure-zoom' onClick={() => setIsOpen(true)}>
+          <Icon name='zoom' /> Enlarge
+          <span className='sr-only'> the picture</span>
         </button>
       </div>
-      {figure.caption ? <figcaption>{figure.caption}</figcaption> : null}
       {!link && figure.callouts.length ? (
         <ol className='part-list'>
           {figure.callouts.map((callout) => (

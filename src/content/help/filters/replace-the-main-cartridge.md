@@ -5,7 +5,7 @@ section: filters
 order: 2
 status: published
 changed: 2026-11-10
-summary: Swap cartridge TW-C1 in about 10 minutes, with the wrench that came in the box.
+summary: Change cartridge TW-C1 in about 10 minutes, with the wrench that came in the box.
 ---
 
 Do this every 12 months or 800 gallons, or when the light blinks amber, slowly. A new O-ring, TW-O1, comes with every cartridge.

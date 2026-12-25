@@ -1,5 +1,5 @@
 import type { SearchRecord } from './records';
-import { allowedTypos, distance, isStopword, stem, words } from './text';
+import { allowedTypos, compounds, distance, isStopword, stem, words } from './text';
 
 export type IndexedArticle = {
   /** Path, such as /help/fit-the-tap-sensor. */
@@ -41,6 +41,8 @@ type Line = {
   /** Stemmed words in order, for phrases. */
   run: string;
   headingRun: string;
+  /** The first 2 cells of a table row, as runs: what the row is about. */
+  cells: string[];
   length: number;
 };
 
@@ -58,10 +60,27 @@ export function createEngine(index: SearchIndex) {
   /** How many lines say a word themselves, not counting their article's title. */
   const said = new Map<string, number>();
   const titles = index.articles.map((article) => stems(article.t));
+  const togetherIn = (text: string) => compounds(text).map(({ joined }) => stem(joined));
   // The address often holds a word the title leaves out, such as "winter".
   const titleSets = titles.map(
-    (title, i) => new Set([...title, ...stems(index.articles[i]!.p.split('/').at(-1)!)])
+    (title, i) =>
+      new Set([
+        ...title,
+        ...togetherIn(index.articles[i]!.t),
+        ...stems(index.articles[i]!.p.split('/').at(-1)!)
+      ])
   );
+  /** What each article is about as a whole: its title and its summary. */
+  const abouts = titleSets.map(
+    (title, i) =>
+      new Set([...title, ...stems(index.articles[i]!.d), ...togetherIn(index.articles[i]!.d)])
+  );
+  const titleSizes = index.articles.map(
+    (article) => words(article.t).length || 1
+  );
+  const isWord = (word: string) => !isStopword(word);
+  const sectionNames = index.articles.map((article) => runOf(words(article.s).filter(isWord).map(stem)));
+  const sectionSets = index.articles.map((article) => new Set(stems(article.s)));
   const titleRuns = titles.map(runOf);
   const firstLine: number[] = [];
   /** "prefilter" -> "pre", "filter", for words the articles write with a hyphen. */
@@ -86,25 +105,35 @@ export function createEngine(index: SearchIndex) {
       const heading = record.h ? stems(record.h) : [];
       const columns = record.c ? stems(record.c) : [];
       const text = new Map<string, number>();
-      for (const [word] of `${record.t} ${record.h ?? ''}`.toLowerCase().matchAll(/[a-z]+(?:-[a-z]+)+/g))
-        joined.set(word.replaceAll('-', ''), word.split('-'));
-      for (const term of list) text.set(term, (text.get(term) ?? 0) + 1);
+      const isSummary = record === summary;
+      const together = compounds(record.t);
+      const headingTogether = compounds(record.h ?? '');
+      for (const word of [
+        ...together,
+        ...headingTogether,
+        ...(isSummary ? compounds(index.articles[article]!.t) : [])
+      ])
+        joined.set(word.joined, word.parts);
+      // "pre-filter" can also be found as "prefilter", from its first letters on.
+      for (const term of [...list, ...together.map((word) => stem(word.joined))]) text.set(term, (text.get(term) ?? 0) + 1);
       lines.push({
         article,
         record,
         text,
-        heading: new Set(heading),
+        heading: new Set([...heading, ...headingTogether.map((word) => stem(word.joined))]),
         columns: new Set(columns),
         run: runOf(list),
         headingRun: runOf(heading),
+        cells: record.k === 'r' ? record.t.split('\t').slice(0, 2).map((cell) => runOf(stems(cell))) : [],
         length: list.length
       });
-      for (const term of new Set([...text.keys(), ...heading])) {
+      for (const term of new Set([...text.keys(), ...lines[at]!.heading])) {
         note(term, at);
         said.set(term, (said.get(term) ?? 0) + 1);
       }
       for (const term of columns) note(term, at);
       for (const term of titleSets[article]!) note(term, at);
+      if (isSummary) for (const term of sectionSets[article]!) note(term, at);
     }
   });
 
@@ -120,6 +149,16 @@ export function createEngine(index: SearchIndex) {
 
   const cache = new Map<string, SearchResult>();
 
+  /** "undersink" -> "under", "sink", when only the 2 words are known. */
+  function split(raw: string): string[] {
+    const isKnown = (word: string) => vocabulary[lowerBound(vocabulary, stem(word))] === stem(word);
+    const next = vocabulary[lowerBound(vocabulary, raw)];
+    if (raw.length < 6 || /\d/.test(raw) || isKnown(raw) || next?.startsWith(raw)) return [raw];
+    for (let at = raw.length - 3; at >= 3; at--)
+      if (isKnown(raw.slice(0, at)) && isKnown(raw.slice(at))) return [raw.slice(0, at), raw.slice(at)];
+    return [raw];
+  }
+
   /** Known words a typed word may stand for, each with how sure we are. */
   function expand(raw: string, isLast: boolean): Expansion {
     const out: Expansion = new Map();
@@ -128,13 +167,15 @@ export function createEngine(index: SearchIndex) {
     };
     const term = stem(raw);
     if (vocabulary[lowerBound(vocabulary, term)] === term) put(term, 1);
-    if (isLast || raw.length >= 3) {
+    // A word of 1 or 2 letters that means nothing is cut short, as in "wi ".
+    const isCut = isLast || (raw.length < 3 && !out.size);
+    if (isCut || raw.length >= 3) {
       for (const root of new Set([raw, term]))
         for (let i = lowerBound(vocabulary, root); i < vocabulary.length; i++) {
           const word = vocabulary[i]!;
           if (!word.startsWith(root)) break;
           if (word !== term)
-            put(word, (isLast ? 0.85 : 0.6) * (0.5 + (0.5 * root.length) / word.length));
+            put(word, (isCut ? 0.85 : 0.6) * (0.5 + (0.5 * root.length) / word.length));
         }
     }
     // 3 letters such as "drp" get 1 typo when they mean nothing as they are.
@@ -170,7 +211,16 @@ export function createEngine(index: SearchIndex) {
     const typed = words(
       // "How long", "how often": the answer is a number, not these words.
       query.replace(/\bhow (long|often|many|much|far|old|big)\b/gi, ' ').trim() || query
-    ).flatMap((word) => joined.get(word) ?? [word]);
+    ).flatMap((word, i, all) => {
+      // "tw c1" is a part number with a space where the hyphen goes.
+      const isPart = (at: number) =>
+        /^[a-z]+$/.test(all[at] ?? '') &&
+        /^[a-z]*\d+$/.test(all[at + 1] ?? '') &&
+        byTerm.has(all[at]! + all[at + 1]!);
+      if (isPart(i)) return [word + all[i + 1]!];
+      if (isPart(i - 1)) return [];
+      return joined.get(word) ?? split(word);
+    });
     const isOpen = !/\s$/.test(input);
     const meaningful = typed.filter((word, i) =>
       i === typed.length - 1 && isOpen && typed.length === 1 ? true : !isStopword(word)
@@ -183,6 +233,19 @@ export function createEngine(index: SearchIndex) {
     const expansions = used.map((word, i) =>
       expand(word, isOpen && i === used.length - 1)
     );
+    // 2 words the articles write as 1: "shut off", "tw c1", or "pre f" halfway.
+    for (let i = 0; i + 1 < used.length; i++) {
+      const pair = used[i]! + used[i + 1]!;
+      const isLast = isOpen && i + 2 === used.length;
+      for (let j = lowerBound(vocabulary, stem(pair)); j < vocabulary.length; j++) {
+        const word = vocabulary[j]!;
+        if (word !== stem(pair) && !(isLast && word.startsWith(pair))) break;
+        const sure = word === stem(pair) ? 1 : 0.85 * (0.5 + (0.5 * pair.length) / word.length);
+        if (sure < 0.6) continue;
+        for (const expansion of [expansions[i]!, expansions[i + 1]!])
+          expansion.set(word, Math.max(sure, expansion.get(word) ?? 0));
+      }
+    }
     // Each typed word also stands for its synonyms, typos included.
     const known = expansions.map((expansion, i) => {
       const best = [...expansion].sort((a, b) => b[1] - a[1])[0];
@@ -212,6 +275,11 @@ export function createEngine(index: SearchIndex) {
     // Words only the synonyms know have done their part.
     for (const expansion of expansions)
       for (const term of expansion.keys()) if (!byTerm.has(term)) expansion.delete(term);
+
+    /** Whether typed word `i`, or a word it stands for, is in what an article is about. */
+    const isIn = (i: number, set: Set<string>, run = '') =>
+      [...expansions[i]!].some(([term, sure]) => sure >= 0.55 && set.has(term)) ||
+      phrases[i]!.some((phrase) => run.includes(runOf(phrase)));
 
     // `score` finds the article, with help from its title. `own` finds the line
     // in it, from the line's words alone. Rare words count for more in both.
@@ -245,15 +313,16 @@ export function createEngine(index: SearchIndex) {
           const heading = Number(line.heading.has(term));
           const title = Number(titleSets[line.article]!.has(term));
           // The name of a column says little about 1 row.
-          const isColumn = !count && !heading && !title;
+          const isColumn = !count && !heading && !title && line.columns.has(term);
+          const isSection = !count && !heading && !title && !isColumn;
           put(
             at,
             sureness * idf(term),
             sureness,
-            saidIn(line, count) + (line.columns.has(term) ? 0.3 : 0),
+            saidIn(line, count) + (line.columns.has(term) || isSection ? 0.3 : 0),
             heading,
             title,
-            isColumn ? 0.3 : 1
+            isColumn || isSection ? 0.3 : 1
           );
         }
       }
@@ -262,10 +331,10 @@ export function createEngine(index: SearchIndex) {
         const rarity = Math.max(...words.map(idf));
         for (const at of byTerm.get(words[0]!) ?? []) {
           const line = lines[at]!;
-          const isIn = [line.run, line.headingRun, titleRuns[line.article]!].map((text) => text.includes(run));
-          if (!isIn.includes(true)) continue;
+          const places = [line.run, line.headingRun, titleRuns[line.article]!].map((text) => text.includes(run));
+          if (!places.includes(true)) continue;
           for (const word of words) terms.add(word);
-          put(at, 0.9 * rarity, 0.9, saidIn(line, Number(isIn[0])), Number(isIn[1]), Number(isIn[2]));
+          put(at, 0.9 * rarity, 0.9, saidIn(line, Number(places[0])), Number(places[1]), Number(places[2]));
         }
       }
       for (const [at, { score, own, sure, share }] of best) {
@@ -281,6 +350,26 @@ export function createEngine(index: SearchIndex) {
         scores.set(at, total);
       }
     });
+
+    /** Per article: how many typed words its title holds, and which are new to its summary too. */
+    const views = new Map<number, { inTitle: number; isOwn: boolean[] }>();
+    const viewOf = (article: number) => {
+      let view = views.get(article);
+      if (!view) {
+        const run = titleRuns[article]!;
+        view = {
+          inTitle: used.filter((_, i) => isIn(i, titleSets[article]!, run)).length,
+          isOwn: used.map((_, i) => !isIn(i, abouts[article]!, run))
+        };
+        views.set(article, view);
+      }
+      return view;
+    };
+
+    const isInTitles = known.some((term) => titleSets.some((title) => title.has(term)));
+    const isSection = (article: number) =>
+      sectionNames[article] === runOf(known) ||
+      (!isInTitles && known.every((term) => sectionSets[article]!.has(term)));
 
     const phrase = runOf(known).slice(0, isOpen ? -1 : undefined);
     const isPhrase = known.length > 1;
@@ -300,28 +389,57 @@ export function createEngine(index: SearchIndex) {
         if (title.includes(phrase)) score *= 1.6;
         if (line.headingRun.includes(phrase)) score *= 1.4;
         if (line.run.includes(phrase)) {
-          score *= 1.5;
+          score *= 2.2;
           own *= 1.5;
         }
       }
       if (exact && isPhrase) {
-        if ([title, line.headingRun, line.run].some((run) => run.includes(exact)))
+        // A title with every word says it as well as a line that has them in a row.
+        if (
+          viewOf(line.article).inTitle === used.length ||
+          [title, line.headingRun, line.run].some((run) => run.includes(exact))
+        )
           score *= typed.length > 2 ? 6 : 2;
         if (line.run.includes(exact)) own *= 2;
       }
-      if (title.startsWith(phrase)) score *= 1.15;
+      if (title.startsWith(phrase)) score *= 1.7;
+      // A cell that says just this, such as a part number in the price list.
+      if (line.cells.includes(`${phrase.trimEnd()} `)) {
+        score *= 1.6;
+        own *= 1.6;
+      }
+      // A step with every word says how to do it. A table row only mentions it.
+      if (line.record.k === 's' && isPhrase) {
+        const said = new Set(line.text.keys());
+        if (used.every((_, i) => isIn(i, said, line.run))) score *= 1.25;
+      }
       if (line.record.k === 'c') {
         score *= 0.7;
         own *= 0.7;
       }
       if (line.record.k === 'h') own *= 0.6;
       // An article that only shares its title with the search is a weaker answer.
-      if (!found.own) score *= isFirst ? 0.9 : 0.6;
-      // When the title says it all, as in "warranty", the summary answers best.
-      const isTitle = known.every((word) => titleSets[line.article]!.has(word));
-      if (isFirst) own = isTitle ? own + 100 : own * 1.05 + 0.01;
+      if (!found.own && viewOf(line.article).inTitle < used.length) score *= isFirst ? 0.9 : 0.6;
+      // A search about the whole article opens it at its start. A step in the
+      // middle needs words of its own, so nobody skips closing the valve.
+      const view = viewOf(line.article);
+      const ownWords = view.isOwn.filter(Boolean).length;
+      const isAbout = !ownWords && view.inTitle * 2 >= used.length;
+      if (view.inTitle === used.length)
+        score *= 1 + (0.8 * Math.min(used.length, titleSizes[line.article]!)) / titleSizes[line.article]!;
+      if (isFirst) own = isAbout ? own + 100 : own * 1.05 + 0.01;
+      else if (line.record.k === 's' && view.inTitle) {
+        const here = view.isOwn.filter((isNew, i) => isNew && isIn(i, new Set(line.text.keys()), line.run)).length;
+        if (here * 2 <= used.length) own *= 0.2;
+      }
+      if (title === runOf(typed.map(stem))) score *= 6;
+      // The name of a section lists its articles, in reading order.
+      if (isFirst && isSection(line.article)) {
+        score = Math.max(6 * all, 1) - line.article / 1000;
+        own += 100;
+      }
       // Most people who search aren't here for the API.
-      if (index.articles[line.article]!.p.startsWith('/developers/')) score *= 0.65;
+      if (index.articles[line.article]!.p.startsWith('/developers/')) score *= 0.28;
       const best = articles.get(line.article);
       articles.set(line.article, {
         score: Math.max(score, best?.score ?? 0),
@@ -357,6 +475,7 @@ function lowerBound(list: string[], value: string) {
 /** Whether a word on the page is one of the words found. "Ring" isn't "O-ring". */
 export function isMatch(piece: string, terms: Set<string>): boolean {
   const parts = words(piece).map(stem);
+  if (compounds(piece).some(({ joined }) => terms.has(stem(joined)))) return true;
   return /^[a-z]-/i.test(piece) && parts.length > 1
     ? parts.every((word) => terms.has(word))
     : parts.some((word) => terms.has(word));

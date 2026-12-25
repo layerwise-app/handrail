@@ -2,7 +2,7 @@ import { config } from '~/handrail.config';
 import { sitemapPaths } from '~/lib/site';
 import { saveAnswer, saveMessage, type FormResult } from './forms';
 import { getArticle, getChanges, getContents } from './public';
-import { publishedRows, articlePath, ensureReady, getIndexJson } from './store';
+import { publishedRows, articlePath, getIndexJson, readOrRecover } from './store';
 import { articleMarkdown, llmsText, rss, sitemap } from './text-versions';
 
 /* What the public addresses that aren't pages answer with. */
@@ -29,8 +29,10 @@ export async function markdownResponse(slug: string, kind: 'help' | 'developer')
 }
 
 export async function sitemapResponse() {
-  await ensureReady();
-  const [rows, changes] = await Promise.all([publishedRows(), getChanges()]);
+  const [rows, changes] = await Promise.all([
+    readOrRecover(publishedRows, (found) => !found.length),
+    getChanges()
+  ]);
   return respond(
     sitemap([
       ...sitemapPaths.map((path) => ({ path })),
@@ -56,7 +58,9 @@ export const llmsResponse = async () => respond(llmsText(await getContents()), '
 /** The index never changes under the same `?v=`, so browsers may keep it. */
 export async function indexResponse(request: Request) {
   const json = await getIndexJson();
-  const isVersioned = new URL(request.url).searchParams.get('v');
+  // Only the version that was asked for may be kept that long.
+  const { v } = JSON.parse(json) as { v: string };
+  const isVersioned = new URL(request.url).searchParams.get('v') === v;
   return respond(json, 'application/json', isVersioned ? 31_536_000 : 60);
 }
 

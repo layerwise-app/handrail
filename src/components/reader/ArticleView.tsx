@@ -55,7 +55,7 @@ export function ArticleView({
           <div className='article-meta'>
             <span>Changed {longDate(article.changedAt)}</span>
             <a href={`${article.path}.md`}>Read as Markdown</a>
-            <button type='button' className='js-only' onClick={() => window.print()}>
+            <button type='button' className='js-only print-button' onClick={() => window.print()}>
               Print
             </button>
           </div>
