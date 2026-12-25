@@ -1,38 +1,35 @@
 import { createIsomorphicFn } from '@tanstack/react-start';
 import { getRequestUrl } from '@tanstack/react-start/server';
+import { config } from '~/handrail.config';
 
 type Site = {
   name: string;
   description: string;
-  /**
-   * The address search engines should index, like `https://bloombakery.com`.
-   * Empty uses the address each visitor opened. Set it when a custom domain is
-   * connected, so the layerwise.site address isn't indexed as a copy.
-   */
+  /** The address search engines should index. Empty uses the address each visitor opened. */
   url: string;
-  /**
-   * Share image for link previews on Instagram, iMessage, WhatsApp, and
-   * search: a 1200×630 PNG or JPG in `public/`, like `/og-image.jpg`. Pages
-   * can set their own. Empty shows previews without an image.
-   */
+  /** Share image for pages without their own. */
   image: string;
   imageAlt: string;
   /** The `content` of Google Search Console's HTML tag, if it's used. */
   googleSiteVerification: string;
 };
 
-/** What search engines and link previews read about this site. */
+/** What search engines and link previews read about this site. The words come from handrail.config.ts. */
 export const site: Site = {
-  name: 'My App',
-  description: 'Built with Layerwise',
-  url: '',
-  image: '',
-  imageAlt: '',
+  name: config.siteName,
+  description: config.description,
+  url: config.url,
+  image: '/share/home.png',
+  imageAlt: `${config.siteName}, set in large type on warm paper`,
   googleSiteVerification: ''
 };
 
-/** Public pages in `/sitemap.xml`. Add every page search engines should find. */
-export const sitemapPaths: string[] = ['/'];
+/** Fixed pages in `/sitemap.xml`. Articles and changelog entries are added from the database. */
+export const sitemapPaths: string[] = [
+  '/',
+  ...(config.parts.changelog ? ['/changelog'] : []),
+  ...(config.parts.contact ? ['/contact'] : [])
+];
 
 const requestOrigin = createIsomorphicFn()
   .server(() => getRequestUrl().origin)

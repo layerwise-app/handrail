@@ -1,184 +1,118 @@
-import { useState } from 'react';
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useMutation } from '@tanstack/react-query';
-import { ChevronDownIcon } from 'lucide-react';
+import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { AuthPage, FormError } from '~/components/AuthPage';
+import { config } from '~/handrail.config';
 import { track } from '~/lib/analytics';
 import { authClient } from '~/lib/auth-client';
-import { Button } from '~/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from '~/components/ui/card';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger
-} from '~/components/ui/collapsible';
-import { Input } from '~/components/ui/input';
-import { Label } from '~/components/ui/label';
-import { Separator } from '~/components/ui/separator';
+import { getMe } from '~/lib/auth.functions';
 import { seo } from '~/utils/seo';
 
 export const Route = createFileRoute('/sign-in')({
-  head: () => seo({ title: 'Sign in', noindex: true }),
+  beforeLoad: async () => {
+    if (await getMe()) throw redirect({ to: '/dashboard' });
+  },
+  head: () => seo({ title: `Sign in | ${config.siteName}`, noindex: true }),
   component: SignInPage
 });
 
 function SignInPage() {
   const navigate = useNavigate();
-  const [passwordEmail, setPasswordEmail] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [otpEmail, setOtpEmail] = useState('');
+  const [withPassword, setWithPassword] = useState(false);
 
-  const sendOtp = useMutation({
+  const signIn = useMutation({
     mutationFn: async () => {
-      const { error } = await authClient.emailOtp.sendVerificationOtp({
-        email: otpEmail,
-        type: 'sign-in'
-      });
-      if (error) throw new Error(error.message ?? 'Failed to send code');
-    },
-    onSuccess: () =>
-      navigate({ to: '/sign-in/otp', search: { email: otpEmail } })
-  });
-
-  const signInWithPassword = useMutation({
-    mutationFn: async () => {
-      const { error } = await authClient.signIn.email({
-        email: passwordEmail,
-        password
-      });
-      if (error) throw new Error(error.message ?? 'Failed to sign in');
-    },
-    onSuccess: () => {
-      track('login_completed', { method: 'password' });
-      return navigate({ to: '/dashboard' });
+      if (withPassword) {
+        const { error } = await authClient.signIn.email({ email, password });
+        if (error)
+          throw new Error(
+            error.status === 429
+              ? 'Too many tries. Wait a minute, then try again.'
+              : 'That email and password don’t match an account on this team.'
+          );
+        track('login_completed', { method: 'password' });
+        return navigate({ to: '/dashboard' });
+      }
+      const { error } = await authClient.emailOtp.sendVerificationOtp({ email, type: 'sign-in' });
+      if (error)
+        throw new Error(
+          error.status === 429
+            ? 'Too many codes. Wait a few minutes, then try again.'
+            : 'The code couldn’t be sent. Try again in a minute.'
+        );
+      return navigate({ to: '/sign-in/otp', search: { email } });
     }
   });
 
   return (
-    <div className='flex min-h-svh items-center justify-center p-4'>
-      <Card className='w-full max-w-sm'>
-        <CardHeader>
-          <CardTitle>Sign in</CardTitle>
-          <CardDescription>
-            Enter your email and we’ll send you a one-time sign-in code.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className='flex flex-col gap-6'>
-          <form
-            className='flex flex-col gap-4'
-            onSubmit={(event) => {
-              event.preventDefault();
-              sendOtp.mutate();
+    <AuthPage title='Sign in' intro='For the team that writes these articles. Readers don’t need an account.'>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          signIn.mutate();
+        }}
+      >
+        <label className='field'>
+          <span>Email address</span>
+          <input
+            className='input'
+            type='email'
+            autoComplete='email'
+            required
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              signIn.reset();
             }}
-          >
-            <div className='flex flex-col gap-2'>
-              <div className='flex items-center justify-between gap-4'>
-                <Label htmlFor='otp-email'>Email</Label>
-              </div>
-              <Input
-                id='otp-email'
-                type='email'
-                autoComplete='email'
-                autoFocus
-                required
-                value={otpEmail}
-                onChange={(event) => {
-                  setOtpEmail(event.target.value);
-                  sendOtp.reset();
-                }}
-              />
-            </div>
-            {sendOtp.error ? (
-              <p className='text-sm text-destructive'>
-                {sendOtp.error.message}
-              </p>
-            ) : null}
-            <Button type='submit' disabled={sendOtp.isPending}>
-              {sendOtp.isPending ? 'Sending code…' : 'Continue with email'}
-            </Button>
-          </form>
-          <div className='flex items-center gap-3'>
-            <Separator className='flex-1' />
-            <span className='text-xs text-muted-foreground'>OR</span>
-            <Separator className='flex-1' />
-          </div>
-          <Collapsible>
-            <CollapsibleTrigger asChild>
-              <Button variant='ghost' className='group w-full'>
-                Sign in with password
-                <ChevronDownIcon className='size-4 transition-transform group-data-[state=open]:rotate-180' />
-              </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className='pt-4'>
-              <form
-                className='flex flex-col gap-4'
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  signInWithPassword.mutate();
-                }}
-              >
-                <div className='flex flex-col gap-2'>
-                  <Label htmlFor='password-email'>Email</Label>
-                  <Input
-                    id='password-email'
-                    type='email'
-                    autoComplete='email'
-                    required
-                    value={passwordEmail}
-                    onChange={(event) => {
-                      setPasswordEmail(event.target.value);
-                      signInWithPassword.reset();
-                    }}
-                  />
-                </div>
-                <div className='flex flex-col gap-2'>
-                  <div className='flex items-center justify-between gap-4'>
-                    <Label htmlFor='password'>Password</Label>
-                    <Link
-                      to='/forgot-password'
-                      className='text-sm text-muted-foreground underline'
-                    >
-                      Forgot password?
-                    </Link>
-                  </div>
-                  <Input
-                    id='password'
-                    type='password'
-                    autoComplete='current-password'
-                    required
-                    value={password}
-                    onChange={(event) => {
-                      setPassword(event.target.value);
-                      signInWithPassword.reset();
-                    }}
-                  />
-                </div>
-                {signInWithPassword.error ? (
-                  <p className='text-sm text-destructive'>
-                    {signInWithPassword.error.message}
-                  </p>
-                ) : null}
-                <Button type='submit' disabled={signInWithPassword.isPending}>
-                  {signInWithPassword.isPending
-                    ? 'Signing in…'
-                    : 'Sign in with password'}
-                </Button>
-              </form>
-            </CollapsibleContent>
-          </Collapsible>
-          <p className='text-center text-sm text-muted-foreground'>
-            Don’t have an account?{' '}
-            <Link to='/sign-up' className='underline'>
-              Sign up
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+          />
+        </label>
+        {withPassword ? (
+          <label className='field'>
+            <span>Password</span>
+            <input
+              className='input'
+              type='password'
+              autoComplete='current-password'
+              required
+              autoFocus
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                signIn.reset();
+              }}
+            />
+          </label>
+        ) : null}
+        <FormError error={signIn.error} />
+        <button className='button primary' disabled={signIn.isPending}>
+          {signIn.isPending
+            ? withPassword
+              ? 'Signing in…'
+              : 'Sending…'
+            : withPassword
+              ? 'Sign in'
+              : 'Email me a code'}
+        </button>
+      </form>
+      <p className='auth-links'>
+        <button
+          type='button'
+          className='link js-only'
+          onClick={() => {
+            setWithPassword(!withPassword);
+            signIn.reset();
+          }}
+        >
+          {withPassword ? 'Email me a code instead' : 'Use my password'}
+        </button>
+        {withPassword ? (
+          <Link to='/forgot-password' className='link'>
+            I forgot my password
+          </Link>
+        ) : null}
+      </p>
+    </AuthPage>
   );
 }

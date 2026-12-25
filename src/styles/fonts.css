@@ -1,0 +1,47 @@
+/* Self-hosted, latin only, SIL Open Font License. Files and licenses are in src/assets/fonts. */
+@font-face {
+  font-family: 'Besley';
+  src: url('../assets/fonts/besley-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('../assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('../assets/fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2')
+    format('woff2');
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Mono';
+  src: url('../assets/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* System fonts stretched to the same width, so lines don't move when ours arrive. */
+@font-face {
+  font-family: 'Besley Fallback';
+  src: local('Georgia Bold'), local('Georgia');
+  size-adjust: 101%;
+  ascent-override: 103%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Atkinson Fallback';
+  src: local('Arial');
+  size-adjust: 100%;
+  ascent-override: 95%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}

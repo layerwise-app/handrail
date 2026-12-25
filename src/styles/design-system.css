@@ -1,84 +1,90 @@
 /*
- * Design system: colors, fonts, spacing, radius, and shadows for this project.
- * Managed by Layerwise when the project uses a team design system; updates
- * replace this file. Put project-specific overrides in app.css.
+ * Design system: a manual that comes with a well-made tool. Warm paper, black
+ * ink, 1 teal signal. The 9 base colors and the 3 font stacks come from
+ * src/handrail.config.ts, which wins over the fallbacks here.
+ *
+ * Rules
+ * - Teal means "this one": links, the current step, the part it belongs to.
+ * - Lines, not boxes. A thin rule separates; a 2px ink rule starts something.
+ * - Corners are nearly square, and nothing casts a shadow except the search
+ *   results and dialogs, which float above the page.
+ * - Numbers in circles always refer to a drawing or a step.
  */
 
-@import '@fontsource-variable/outfit';
+@import './fonts.css';
 
 :root {
-  --font-body: 'Outfit Variable', sans-serif;
-  --font-display: 'Outfit Variable', sans-serif;
-  --font-code: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --paper: #faf6ee;
+  --raised: #fffdf8;
+  --sunk: #f1ebdf;
+  --ink: #1c1a16;
+  --quiet: #645e52;
+  --line: #d9d1c1;
+  --signal: #00736c;
+  --signal-soft: #d3ebe5;
+  --on-signal: #ffffff;
+
+  --font-display: 'Besley', 'Besley Fallback', Georgia, serif;
+  --font-body: 'Atkinson Next', 'Atkinson Fallback', Verdana, sans-serif;
+  --font-code: 'Atkinson Mono', ui-monospace, Menlo, monospace;
   --font-size: 1rem;
   --font-weight-body: 400;
-  --font-weight-heading: 600;
+  --font-weight-heading: 640;
   --letter-spacing: 0em;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(50% 0.134 242.749);
-  --primary-foreground: #fff;
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--raised);
+  --card-foreground: var(--ink);
+  --popover: var(--raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--signal);
+  --primary-foreground: var(--on-signal);
+  --secondary: var(--sunk);
+  --secondary-foreground: var(--ink);
+  --muted: var(--sunk);
+  --muted-foreground: var(--quiet);
+  --accent: var(--signal-soft);
+  --accent-foreground: var(--ink);
+  --destructive: #a32018;
+  --border: var(--line);
+  --input: #958c7b;
+  --ring: var(--signal);
+  --chart-1: var(--signal);
+  --chart-2: var(--ink);
+  --chart-3: var(--quiet);
+  --chart-4: var(--input);
+  --chart-5: var(--line);
+  --radius: 0.25rem;
   --spacing: 0.25rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(50% 0.134 242.749);
-  --sidebar-primary-foreground: #fff;
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: 0 2px 0 0 rgb(28 26 22 / 0.06), 0 12px 32px -8px rgb(28 26 22 / 0.22);
+  --shadow-lg: var(--shadow-md);
+  --shadow-xl: var(--shadow-md);
+  --sidebar: var(--paper);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--signal);
+  --sidebar-primary-foreground: var(--on-signal);
+  --sidebar-accent: var(--signal-soft);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--signal);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(74.6% 0.16 232.661);
-  --primary-foreground: oklch(29.3% 0.066 243.157);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(74.6% 0.16 232.661);
-  --sidebar-primary-foreground: oklch(29.3% 0.066 243.157);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --paper: #171613;
+  --raised: #201e1a;
+  --sunk: #100f0d;
+  --ink: #eee8db;
+  --quiet: #aaa292;
+  --line: #3a362e;
+  --signal: #4fcabe;
+  --signal-soft: #12403c;
+  --on-signal: #06201d;
+  --destructive: #ff9c8f;
+  --input: #7d7565;
+  --shadow-md: 0 0 0 1px var(--line), 0 16px 40px -8px rgb(0 0 0 / 0.7);
 }

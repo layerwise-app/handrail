@@ -1,98 +1,41 @@
-import { createFileRoute, Link, redirect } from '@tanstack/react-router';
-import { Badge } from '~/components/ui/badge';
-import { Button } from '~/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from '~/components/ui/card';
-import { getAuthSession } from '~/lib/auth.functions';
+import { createFileRoute, redirect, useLocation, useNavigate } from '@tanstack/react-router';
+import { StudioApp } from '~/components/studio/StudioApp';
+import type { Call } from '~/components/studio/context';
+import { config } from '~/handrail.config';
+import { signOut } from '~/lib/auth-client';
+import { getMe } from '~/lib/auth.functions';
+import { studioCall } from '~/studio/studio.functions';
 import { seo } from '~/utils/seo';
 
-const createdAtFormatter = new Intl.DateTimeFormat('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-  timeZone: 'UTC',
-  timeZoneName: 'short'
-});
-
+/** The studio, for the team. The server checks the role again in every function. */
 export const Route = createFileRoute('/dashboard')({
   beforeLoad: async () => {
-    const session = await getAuthSession();
-    if (!session) {
-      throw redirect({ to: '/sign-in' });
-    }
-
-    return { user: session.user };
+    const me = await getMe();
+    if (!me) throw redirect({ to: '/sign-in' });
+    return { me };
   },
-  head: () =>
-    seo({
-      title: 'Dashboard',
-      description: 'View your account information',
-      noindex: true
-    }),
-  component: DashboardPage
+  head: () => seo({ title: `Studio | ${config.siteName}`, noindex: true }),
+  headers: () => ({ 'cache-control': 'private, no-store' }),
+  component: Studio
 });
 
-function DashboardPage() {
-  const { user } = Route.useRouteContext();
-  const createdAt = createdAtFormatter.format(new Date(user.createdAt));
+const call = (async (name: string, input?: unknown) => {
+  const result = await studioCall({ data: { name, input } });
+  if (!result.ok) throw new Error(result.error);
+  return JSON.parse(result.json) as unknown;
+}) as Call;
 
+function Studio() {
+  const { me } = Route.useRouteContext();
+  const path = useLocation({ select: (location) => location.pathname });
+  const navigate = useNavigate();
   return (
-    <div className='min-h-[100dvh] bg-muted/30'>
-      <header className='border-b bg-background'>
-        <div className='container mx-auto flex h-16 items-center justify-between px-6 sm:px-8'>
-          <Link to='/' className='font-semibold tracking-tight'>
-            My App
-          </Link>
-          <Button variant='outline' asChild>
-            <Link to='/'>Back home</Link>
-          </Button>
-        </div>
-      </header>
-
-      <main className='container mx-auto max-w-3xl px-6 py-12 sm:px-8 sm:py-16'>
-        <div className='mb-8 space-y-2'>
-          <h1 className='text-3xl font-semibold tracking-tight'>
-            Your account
-          </h1>
-          <p className='text-muted-foreground'>
-            The profile connected to your current session.
-          </p>
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>{user.name}</CardTitle>
-            <CardDescription>Account information</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <dl className='grid gap-6 sm:grid-cols-2'>
-              <div className='space-y-1'>
-                <dt className='text-sm text-muted-foreground'>Email</dt>
-                <dd className='font-medium break-all'>{user.email}</dd>
-              </div>
-              <div className='space-y-1'>
-                <dt className='text-sm text-muted-foreground'>Email status</dt>
-                <dd>
-                  <Badge variant={user.emailVerified ? 'secondary' : 'outline'}>
-                    {user.emailVerified ? 'Verified' : 'Not verified'}
-                  </Badge>
-                </dd>
-              </div>
-              <div className='space-y-1 sm:col-span-2'>
-                <dt className='text-sm text-muted-foreground'>Registered</dt>
-                <dd className='font-medium'>{createdAt}</dd>
-              </div>
-            </dl>
-          </CardContent>
-        </Card>
-      </main>
-    </div>
+    <StudioApp
+      base='/dashboard'
+      path={path.replace(/^\/dashboard\/?/, '')}
+      me={me}
+      call={call}
+      onSignOut={() => void signOut().then(() => navigate({ to: '/sign-in' }))}
+    />
   );
 }

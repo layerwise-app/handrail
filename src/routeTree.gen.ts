@@ -8,233 +8,799 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root';
-import { Route as IndexRouteImport } from './routes/index';
-import { Route as DashboardRouteImport } from './routes/dashboard';
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password';
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt';
-import { Route as SignInRouteImport } from './routes/sign-in';
-import { Route as SignUpRouteImport } from './routes/sign-up';
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml';
-import { Route as SignInOtpRouteImport } from './routes/sign-in_.otp';
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$';
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as SiteRouteImport } from './routes/_site'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DemoRouteImport } from './routes/demo'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SearchIndexDotjsonRouteImport } from './routes/search-index[.]json'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SiteIndexRouteImport } from './routes/_site/index'
+import { Route as SiteSplatRouteImport } from './routes/_site/$'
+import { Route as SiteContactRouteImport } from './routes/_site/contact'
+import { Route as SiteSearchRouteImport } from './routes/_site/search'
+import { Route as ApiAnswerRouteImport } from './routes/api/answer'
+import { Route as ApiContactRouteImport } from './routes/api/contact'
+import { Route as ApiSearchRouteImport } from './routes/api/search'
+import { Route as ApiViewRouteImport } from './routes/api/view'
+import { Route as ChangelogFeedDotxmlRouteImport } from './routes/changelog.feed[.]xml'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
+import { Route as DashboardSplatRouteImport } from './routes/dashboard.$'
+import { Route as DemoIndexRouteImport } from './routes/demo.index'
+import { Route as DemoSplatRouteImport } from './routes/demo.$'
+import { Route as DevelopersChar123slugChar125DotmdRouteImport } from './routes/developers.{$slug}[.]md'
+import { Route as HelpChar123slugChar125DotmdRouteImport } from './routes/help.{$slug}[.]md'
+import { Route as InviteTokenRouteImport } from './routes/invite.$token'
+import { Route as MediaSplatRouteImport } from './routes/media.$'
+import { Route as ShareSplatRouteImport } from './routes/share.$'
+import { Route as SignInOtpRouteImport } from './routes/sign-in_.otp'
+import { Route as SiteChangelogIndexRouteImport } from './routes/_site/changelog.index'
+import { Route as SiteChangelogSlugRouteImport } from './routes/_site/changelog.$slug'
+import { Route as SiteDevelopersSlugRouteImport } from './routes/_site/developers.$slug'
+import { Route as SiteHelpSlugRouteImport } from './routes/_site/help.$slug'
+import { Route as SitePreviewTokenRouteImport } from './routes/_site/preview.$token'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiStudioMediaRouteImport } from './routes/api/studio/media'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport
-} as any);
+const SiteRoute = SiteRouteImport.update({
+  id: '/_site',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
-  getParentRoute: () => rootRouteImport
-} as any);
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
-  getParentRoute: () => rootRouteImport
-} as any);
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
-  getParentRoute: () => rootRouteImport
-} as any);
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchIndexDotjsonRoute = SearchIndexDotjsonRouteImport.update({
+  id: '/search-index.json',
+  path: '/search-index.json',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
-  getParentRoute: () => rootRouteImport
-} as any);
-const SignUpRoute = SignUpRouteImport.update({
-  id: '/sign-up',
-  path: '/sign-up',
-  getParentRoute: () => rootRouteImport
-} as any);
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport
-} as any);
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteSplatRoute = SiteSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteContactRoute = SiteContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteSearchRoute = SiteSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => SiteRoute,
+} as any)
+const ApiAnswerRoute = ApiAnswerRouteImport.update({
+  id: '/api/answer',
+  path: '/api/answer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiContactRoute = ApiContactRouteImport.update({
+  id: '/api/contact',
+  path: '/api/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSearchRoute = ApiSearchRouteImport.update({
+  id: '/api/search',
+  path: '/api/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiViewRoute = ApiViewRouteImport.update({
+  id: '/api/view',
+  path: '/api/view',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChangelogFeedDotxmlRoute = ChangelogFeedDotxmlRouteImport.update({
+  id: '/changelog/feed.xml',
+  path: '/changelog/feed.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardSplatRoute = DashboardSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DemoIndexRoute = DemoIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DemoRoute,
+} as any)
+const DemoSplatRoute = DemoSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => DemoRoute,
+} as any)
+const DevelopersChar123slugChar125DotmdRoute =
+  DevelopersChar123slugChar125DotmdRouteImport.update({
+    id: '/developers/{$slug}.md',
+    path: '/developers/{$slug}.md',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const HelpChar123slugChar125DotmdRoute =
+  HelpChar123slugChar125DotmdRouteImport.update({
+    id: '/help/{$slug}.md',
+    path: '/help/{$slug}.md',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const InviteTokenRoute = InviteTokenRouteImport.update({
+  id: '/invite/$token',
+  path: '/invite/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaSplatRoute = MediaSplatRouteImport.update({
+  id: '/media/$',
+  path: '/media/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShareSplatRoute = ShareSplatRouteImport.update({
+  id: '/share/$',
+  path: '/share/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInOtpRoute = SignInOtpRouteImport.update({
   id: '/sign-in_/otp',
   path: '/sign-in/otp',
-  getParentRoute: () => rootRouteImport
-} as any);
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteChangelogIndexRoute = SiteChangelogIndexRouteImport.update({
+  id: '/changelog/',
+  path: '/changelog/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteChangelogSlugRoute = SiteChangelogSlugRouteImport.update({
+  id: '/changelog/$slug',
+  path: '/changelog/$slug',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteDevelopersSlugRoute = SiteDevelopersSlugRouteImport.update({
+  id: '/developers/$slug',
+  path: '/developers/$slug',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteHelpSlugRoute = SiteHelpSlugRouteImport.update({
+  id: '/help/$slug',
+  path: '/help/$slug',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SitePreviewTokenRoute = SitePreviewTokenRouteImport.update({
+  id: '/preview/$token',
+  path: '/preview/$token',
+  getParentRoute: () => SiteRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport
-} as any);
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStudioMediaRoute = ApiStudioMediaRouteImport.update({
+  id: '/api/studio/media',
+  path: '/api/studio/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute;
-  '/dashboard': typeof DashboardRoute;
-  '/forgot-password': typeof ForgotPasswordRoute;
-  '/robots.txt': typeof RobotsDottxtRoute;
-  '/sign-in': typeof SignInRoute;
-  '/sign-up': typeof SignUpRoute;
-  '/sitemap.xml': typeof SitemapDotxmlRoute;
-  '/sign-in/otp': typeof SignInOtpRoute;
-  '/api/auth/$': typeof ApiAuthSplatRoute;
+  '/': typeof SiteIndexRoute
+  '/dashboard': typeof DashboardRouteWithChildren
+  '/demo': typeof DemoRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/llms.txt': typeof LlmsDottxtRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/search-index.json': typeof SearchIndexDotjsonRoute
+  '/sign-in': typeof SignInRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$': typeof SiteSplatRoute
+  '/contact': typeof SiteContactRoute
+  '/search': typeof SiteSearchRoute
+  '/api/answer': typeof ApiAnswerRoute
+  '/api/contact': typeof ApiContactRoute
+  '/api/search': typeof ApiSearchRoute
+  '/api/view': typeof ApiViewRoute
+  '/changelog/feed.xml': typeof ChangelogFeedDotxmlRoute
+  '/dashboard/$': typeof DashboardSplatRoute
+  '/demo/$': typeof DemoSplatRoute
+  '/developers/{$slug}.md': typeof DevelopersChar123slugChar125DotmdRoute
+  '/help/{$slug}.md': typeof HelpChar123slugChar125DotmdRoute
+  '/invite/$token': typeof InviteTokenRoute
+  '/media/$': typeof MediaSplatRoute
+  '/share/$': typeof ShareSplatRoute
+  '/sign-in/otp': typeof SignInOtpRoute
+  '/dashboard/': typeof DashboardIndexRoute
+  '/demo/': typeof DemoIndexRoute
+  '/changelog/$slug': typeof SiteChangelogSlugRoute
+  '/developers/$slug': typeof SiteDevelopersSlugRoute
+  '/help/$slug': typeof SiteHelpSlugRoute
+  '/preview/$token': typeof SitePreviewTokenRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/studio/media': typeof ApiStudioMediaRoute
+  '/changelog/': typeof SiteChangelogIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute;
-  '/dashboard': typeof DashboardRoute;
-  '/forgot-password': typeof ForgotPasswordRoute;
-  '/robots.txt': typeof RobotsDottxtRoute;
-  '/sign-in': typeof SignInRoute;
-  '/sign-up': typeof SignUpRoute;
-  '/sitemap.xml': typeof SitemapDotxmlRoute;
-  '/sign-in/otp': typeof SignInOtpRoute;
-  '/api/auth/$': typeof ApiAuthSplatRoute;
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/llms.txt': typeof LlmsDottxtRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/search-index.json': typeof SearchIndexDotjsonRoute
+  '/sign-in': typeof SignInRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$': typeof SiteSplatRoute
+  '/contact': typeof SiteContactRoute
+  '/search': typeof SiteSearchRoute
+  '/api/answer': typeof ApiAnswerRoute
+  '/api/contact': typeof ApiContactRoute
+  '/api/search': typeof ApiSearchRoute
+  '/api/view': typeof ApiViewRoute
+  '/changelog/feed.xml': typeof ChangelogFeedDotxmlRoute
+  '/dashboard/$': typeof DashboardSplatRoute
+  '/demo/$': typeof DemoSplatRoute
+  '/developers/{$slug}.md': typeof DevelopersChar123slugChar125DotmdRoute
+  '/help/{$slug}.md': typeof HelpChar123slugChar125DotmdRoute
+  '/invite/$token': typeof InviteTokenRoute
+  '/media/$': typeof MediaSplatRoute
+  '/share/$': typeof ShareSplatRoute
+  '/sign-in/otp': typeof SignInOtpRoute
+  '/': typeof SiteIndexRoute
+  '/dashboard': typeof DashboardIndexRoute
+  '/demo': typeof DemoIndexRoute
+  '/changelog/$slug': typeof SiteChangelogSlugRoute
+  '/developers/$slug': typeof SiteDevelopersSlugRoute
+  '/help/$slug': typeof SiteHelpSlugRoute
+  '/preview/$token': typeof SitePreviewTokenRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/studio/media': typeof ApiStudioMediaRoute
+  '/changelog': typeof SiteChangelogIndexRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  '/': typeof IndexRoute;
-  '/dashboard': typeof DashboardRoute;
-  '/forgot-password': typeof ForgotPasswordRoute;
-  '/robots.txt': typeof RobotsDottxtRoute;
-  '/sign-in': typeof SignInRoute;
-  '/sign-up': typeof SignUpRoute;
-  '/sitemap.xml': typeof SitemapDotxmlRoute;
-  '/sign-in_/otp': typeof SignInOtpRoute;
-  '/api/auth/$': typeof ApiAuthSplatRoute;
+  __root__: typeof rootRouteImport
+  '/_site': typeof SiteRouteWithChildren
+  '/dashboard': typeof DashboardRouteWithChildren
+  '/demo': typeof DemoRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/llms.txt': typeof LlmsDottxtRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/search-index.json': typeof SearchIndexDotjsonRoute
+  '/sign-in': typeof SignInRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/_site/$': typeof SiteSplatRoute
+  '/_site/contact': typeof SiteContactRoute
+  '/_site/search': typeof SiteSearchRoute
+  '/api/answer': typeof ApiAnswerRoute
+  '/api/contact': typeof ApiContactRoute
+  '/api/search': typeof ApiSearchRoute
+  '/api/view': typeof ApiViewRoute
+  '/changelog/feed.xml': typeof ChangelogFeedDotxmlRoute
+  '/dashboard/$': typeof DashboardSplatRoute
+  '/demo/$': typeof DemoSplatRoute
+  '/developers/{$slug}.md': typeof DevelopersChar123slugChar125DotmdRoute
+  '/help/{$slug}.md': typeof HelpChar123slugChar125DotmdRoute
+  '/invite/$token': typeof InviteTokenRoute
+  '/media/$': typeof MediaSplatRoute
+  '/share/$': typeof ShareSplatRoute
+  '/sign-in_/otp': typeof SignInOtpRoute
+  '/_site/': typeof SiteIndexRoute
+  '/dashboard/': typeof DashboardIndexRoute
+  '/demo/': typeof DemoIndexRoute
+  '/_site/changelog/$slug': typeof SiteChangelogSlugRoute
+  '/_site/developers/$slug': typeof SiteDevelopersSlugRoute
+  '/_site/help/$slug': typeof SiteHelpSlugRoute
+  '/_site/preview/$token': typeof SitePreviewTokenRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/studio/media': typeof ApiStudioMediaRoute
+  '/_site/changelog/': typeof SiteChangelogIndexRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
+  fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/demo'
     | '/forgot-password'
+    | '/llms.txt'
     | '/robots.txt'
+    | '/search-index.json'
     | '/sign-in'
-    | '/sign-up'
     | '/sitemap.xml'
+    | '/$'
+    | '/contact'
+    | '/search'
+    | '/api/answer'
+    | '/api/contact'
+    | '/api/search'
+    | '/api/view'
+    | '/changelog/feed.xml'
+    | '/dashboard/$'
+    | '/demo/$'
+    | '/developers/{$slug}.md'
+    | '/help/{$slug}.md'
+    | '/invite/$token'
+    | '/media/$'
+    | '/share/$'
     | '/sign-in/otp'
-    | '/api/auth/$';
-  fileRoutesByTo: FileRoutesByTo;
+    | '/dashboard/'
+    | '/demo/'
+    | '/changelog/$slug'
+    | '/developers/$slug'
+    | '/help/$slug'
+    | '/preview/$token'
+    | '/api/auth/$'
+    | '/api/studio/media'
+    | '/changelog/'
+  fileRoutesByTo: FileRoutesByTo
   to:
+    | '/forgot-password'
+    | '/llms.txt'
+    | '/robots.txt'
+    | '/search-index.json'
+    | '/sign-in'
+    | '/sitemap.xml'
+    | '/$'
+    | '/contact'
+    | '/search'
+    | '/api/answer'
+    | '/api/contact'
+    | '/api/search'
+    | '/api/view'
+    | '/changelog/feed.xml'
+    | '/dashboard/$'
+    | '/demo/$'
+    | '/developers/{$slug}.md'
+    | '/help/{$slug}.md'
+    | '/invite/$token'
+    | '/media/$'
+    | '/share/$'
+    | '/sign-in/otp'
     | '/'
     | '/dashboard'
-    | '/forgot-password'
-    | '/robots.txt'
-    | '/sign-in'
-    | '/sign-up'
-    | '/sitemap.xml'
-    | '/sign-in/otp'
-    | '/api/auth/$';
+    | '/demo'
+    | '/changelog/$slug'
+    | '/developers/$slug'
+    | '/help/$slug'
+    | '/preview/$token'
+    | '/api/auth/$'
+    | '/api/studio/media'
+    | '/changelog'
   id:
     | '__root__'
-    | '/'
+    | '/_site'
     | '/dashboard'
+    | '/demo'
     | '/forgot-password'
+    | '/llms.txt'
     | '/robots.txt'
+    | '/search-index.json'
     | '/sign-in'
-    | '/sign-up'
     | '/sitemap.xml'
+    | '/_site/$'
+    | '/_site/contact'
+    | '/_site/search'
+    | '/api/answer'
+    | '/api/contact'
+    | '/api/search'
+    | '/api/view'
+    | '/changelog/feed.xml'
+    | '/dashboard/$'
+    | '/demo/$'
+    | '/developers/{$slug}.md'
+    | '/help/{$slug}.md'
+    | '/invite/$token'
+    | '/media/$'
+    | '/share/$'
     | '/sign-in_/otp'
-    | '/api/auth/$';
-  fileRoutesById: FileRoutesById;
+    | '/_site/'
+    | '/dashboard/'
+    | '/demo/'
+    | '/_site/changelog/$slug'
+    | '/_site/developers/$slug'
+    | '/_site/help/$slug'
+    | '/_site/preview/$token'
+    | '/api/auth/$'
+    | '/api/studio/media'
+    | '/_site/changelog/'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute;
-  DashboardRoute: typeof DashboardRoute;
-  ForgotPasswordRoute: typeof ForgotPasswordRoute;
-  RobotsDottxtRoute: typeof RobotsDottxtRoute;
-  SignInRoute: typeof SignInRoute;
-  SignUpRoute: typeof SignUpRoute;
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
-  SignInOtpRoute: typeof SignInOtpRoute;
-  ApiAuthSplatRoute: typeof ApiAuthSplatRoute;
+  SiteRoute: typeof SiteRouteWithChildren
+  DashboardRoute: typeof DashboardRouteWithChildren
+  DemoRoute: typeof DemoRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SearchIndexDotjsonRoute: typeof SearchIndexDotjsonRoute
+  SignInRoute: typeof SignInRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiAnswerRoute: typeof ApiAnswerRoute
+  ApiContactRoute: typeof ApiContactRoute
+  ApiSearchRoute: typeof ApiSearchRoute
+  ApiViewRoute: typeof ApiViewRoute
+  ChangelogFeedDotxmlRoute: typeof ChangelogFeedDotxmlRoute
+  DevelopersChar123slugChar125DotmdRoute: typeof DevelopersChar123slugChar125DotmdRoute
+  HelpChar123slugChar125DotmdRoute: typeof HelpChar123slugChar125DotmdRoute
+  InviteTokenRoute: typeof InviteTokenRoute
+  MediaSplatRoute: typeof MediaSplatRoute
+  ShareSplatRoute: typeof ShareSplatRoute
+  SignInOtpRoute: typeof SignInOtpRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiStudioMediaRoute: typeof ApiStudioMediaRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/';
-      path: '/';
-      fullPath: '/';
-      preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+    '/_site': {
+      id: '/_site'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
-      id: '/dashboard';
-      path: '/dashboard';
-      fullPath: '/dashboard';
-      preLoaderRoute: typeof DashboardRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/forgot-password': {
-      id: '/forgot-password';
-      path: '/forgot-password';
-      fullPath: '/forgot-password';
-      preLoaderRoute: typeof ForgotPasswordRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/robots.txt': {
-      id: '/robots.txt';
-      path: '/robots.txt';
-      fullPath: '/robots.txt';
-      preLoaderRoute: typeof RobotsDottxtRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search-index.json': {
+      id: '/search-index.json'
+      path: '/search-index.json'
+      fullPath: '/search-index.json'
+      preLoaderRoute: typeof SearchIndexDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in': {
-      id: '/sign-in';
-      path: '/sign-in';
-      fullPath: '/sign-in';
-      preLoaderRoute: typeof SignInRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    '/sign-up': {
-      id: '/sign-up';
-      path: '/sign-up';
-      fullPath: '/sign-up';
-      preLoaderRoute: typeof SignUpRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
-      id: '/sitemap.xml';
-      path: '/sitemap.xml';
-      fullPath: '/sitemap.xml';
-      preLoaderRoute: typeof SitemapDotxmlRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_site/': {
+      id: '/_site/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/$': {
+      id: '/_site/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SiteSplatRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/contact': {
+      id: '/_site/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof SiteContactRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/search': {
+      id: '/_site/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SiteSearchRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/api/answer': {
+      id: '/api/answer'
+      path: '/api/answer'
+      fullPath: '/api/answer'
+      preLoaderRoute: typeof ApiAnswerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/contact': {
+      id: '/api/contact'
+      path: '/api/contact'
+      fullPath: '/api/contact'
+      preLoaderRoute: typeof ApiContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/search': {
+      id: '/api/search'
+      path: '/api/search'
+      fullPath: '/api/search'
+      preLoaderRoute: typeof ApiSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/view': {
+      id: '/api/view'
+      path: '/api/view'
+      fullPath: '/api/view'
+      preLoaderRoute: typeof ApiViewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/changelog/feed.xml': {
+      id: '/changelog/feed.xml'
+      path: '/changelog/feed.xml'
+      fullPath: '/changelog/feed.xml'
+      preLoaderRoute: typeof ChangelogFeedDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/$': {
+      id: '/dashboard/$'
+      path: '/$'
+      fullPath: '/dashboard/$'
+      preLoaderRoute: typeof DashboardSplatRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/demo/': {
+      id: '/demo/'
+      path: '/'
+      fullPath: '/demo/'
+      preLoaderRoute: typeof DemoIndexRouteImport
+      parentRoute: typeof DemoRoute
+    }
+    '/demo/$': {
+      id: '/demo/$'
+      path: '/$'
+      fullPath: '/demo/$'
+      preLoaderRoute: typeof DemoSplatRouteImport
+      parentRoute: typeof DemoRoute
+    }
+    '/developers/{$slug}.md': {
+      id: '/developers/{$slug}.md'
+      path: '/developers/{$slug}.md'
+      fullPath: '/developers/{$slug}.md'
+      preLoaderRoute: typeof DevelopersChar123slugChar125DotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help/{$slug}.md': {
+      id: '/help/{$slug}.md'
+      path: '/help/{$slug}.md'
+      fullPath: '/help/{$slug}.md'
+      preLoaderRoute: typeof HelpChar123slugChar125DotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invite/$token': {
+      id: '/invite/$token'
+      path: '/invite/$token'
+      fullPath: '/invite/$token'
+      preLoaderRoute: typeof InviteTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media/$': {
+      id: '/media/$'
+      path: '/media/$'
+      fullPath: '/media/$'
+      preLoaderRoute: typeof MediaSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/share/$': {
+      id: '/share/$'
+      path: '/share/$'
+      fullPath: '/share/$'
+      preLoaderRoute: typeof ShareSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in_/otp': {
-      id: '/sign-in_/otp';
-      path: '/sign-in/otp';
-      fullPath: '/sign-in/otp';
-      preLoaderRoute: typeof SignInOtpRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/sign-in_/otp'
+      path: '/sign-in/otp'
+      fullPath: '/sign-in/otp'
+      preLoaderRoute: typeof SignInOtpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_site/changelog/': {
+      id: '/_site/changelog/'
+      path: '/changelog'
+      fullPath: '/changelog/'
+      preLoaderRoute: typeof SiteChangelogIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/changelog/$slug': {
+      id: '/_site/changelog/$slug'
+      path: '/changelog/$slug'
+      fullPath: '/changelog/$slug'
+      preLoaderRoute: typeof SiteChangelogSlugRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/developers/$slug': {
+      id: '/_site/developers/$slug'
+      path: '/developers/$slug'
+      fullPath: '/developers/$slug'
+      preLoaderRoute: typeof SiteDevelopersSlugRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/help/$slug': {
+      id: '/_site/help/$slug'
+      path: '/help/$slug'
+      fullPath: '/help/$slug'
+      preLoaderRoute: typeof SiteHelpSlugRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/preview/$token': {
+      id: '/_site/preview/$token'
+      path: '/preview/$token'
+      fullPath: '/preview/$token'
+      preLoaderRoute: typeof SitePreviewTokenRouteImport
+      parentRoute: typeof SiteRoute
+    }
     '/api/auth/$': {
-      id: '/api/auth/$';
-      path: '/api/auth/$';
-      fullPath: '/api/auth/$';
-      preLoaderRoute: typeof ApiAuthSplatRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/studio/media': {
+      id: '/api/studio/media'
+      path: '/api/studio/media'
+      fullPath: '/api/studio/media'
+      preLoaderRoute: typeof ApiStudioMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface SiteRouteChildren {
+  SiteSplatRoute: typeof SiteSplatRoute
+  SiteContactRoute: typeof SiteContactRoute
+  SiteSearchRoute: typeof SiteSearchRoute
+  SiteIndexRoute: typeof SiteIndexRoute
+  SiteChangelogSlugRoute: typeof SiteChangelogSlugRoute
+  SiteDevelopersSlugRoute: typeof SiteDevelopersSlugRoute
+  SiteHelpSlugRoute: typeof SiteHelpSlugRoute
+  SitePreviewTokenRoute: typeof SitePreviewTokenRoute
+  SiteChangelogIndexRoute: typeof SiteChangelogIndexRoute
+}
+
+const SiteRouteChildren: SiteRouteChildren = {
+  SiteSplatRoute: SiteSplatRoute,
+  SiteContactRoute: SiteContactRoute,
+  SiteSearchRoute: SiteSearchRoute,
+  SiteIndexRoute: SiteIndexRoute,
+  SiteChangelogSlugRoute: SiteChangelogSlugRoute,
+  SiteDevelopersSlugRoute: SiteDevelopersSlugRoute,
+  SiteHelpSlugRoute: SiteHelpSlugRoute,
+  SitePreviewTokenRoute: SitePreviewTokenRoute,
+  SiteChangelogIndexRoute: SiteChangelogIndexRoute,
+}
+
+const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
+
+interface DashboardRouteChildren {
+  DashboardSplatRoute: typeof DashboardSplatRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+}
+
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardSplatRoute: DashboardSplatRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+}
+
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
+)
+
+interface DemoRouteChildren {
+  DemoSplatRoute: typeof DemoSplatRoute
+  DemoIndexRoute: typeof DemoIndexRoute
+}
+
+const DemoRouteChildren: DemoRouteChildren = {
+  DemoSplatRoute: DemoSplatRoute,
+  DemoIndexRoute: DemoIndexRoute,
+}
+
+const DemoRouteWithChildren = DemoRoute._addFileChildren(DemoRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  DashboardRoute: DashboardRoute,
+  SiteRoute: SiteRouteWithChildren,
+  DashboardRoute: DashboardRouteWithChildren,
+  DemoRoute: DemoRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  SearchIndexDotjsonRoute: SearchIndexDotjsonRoute,
   SignInRoute: SignInRoute,
-  SignUpRoute: SignUpRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiAnswerRoute: ApiAnswerRoute,
+  ApiContactRoute: ApiContactRoute,
+  ApiSearchRoute: ApiSearchRoute,
+  ApiViewRoute: ApiViewRoute,
+  ChangelogFeedDotxmlRoute: ChangelogFeedDotxmlRoute,
+  DevelopersChar123slugChar125DotmdRoute:
+    DevelopersChar123slugChar125DotmdRoute,
+  HelpChar123slugChar125DotmdRoute: HelpChar123slugChar125DotmdRoute,
+  InviteTokenRoute: InviteTokenRoute,
+  MediaSplatRoute: MediaSplatRoute,
+  ShareSplatRoute: ShareSplatRoute,
   SignInOtpRoute: SignInOtpRoute,
-  ApiAuthSplatRoute: ApiAuthSplatRoute
-};
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiStudioMediaRoute: ApiStudioMediaRoute,
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from './router.tsx';
-import type { createStart } from '@tanstack/react-start';
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
 declare module '@tanstack/react-start' {
   interface Register {
-    ssr: true;
-    router: Awaited<ReturnType<typeof getRouter>>;
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
   }
 }

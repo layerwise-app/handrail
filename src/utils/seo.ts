@@ -15,6 +15,10 @@ export type SeoOptions = {
   noindex?: boolean;
   /** schema.org structured data, like a LocalBusiness or Product. */
   jsonLd?: JsonLd | JsonLd[];
+  /** The plain Markdown version of this page. */
+  markdown?: string;
+  /** An RSS feed about this page. */
+  feed?: string;
 };
 
 /** Head tags for a route: `head: () => seo({ title, path: '/menu' })`. */
@@ -26,7 +30,9 @@ export function seo({
   imageAlt = image === site.image ? site.imageAlt : '',
   type = 'website',
   noindex = false,
-  jsonLd
+  jsonLd,
+  markdown,
+  feed
 }: SeoOptions) {
   const url = path ? siteUrl(path) : undefined;
   const imageUrl = image ? siteUrl(image) : undefined;
@@ -47,6 +53,8 @@ export function seo({
     ...(imageUrl
       ? [
           { property: 'og:image', content: imageUrl },
+          { property: 'og:image:width', content: '1200' },
+          { property: 'og:image:height', content: '630' },
           ...(imageAlt
             ? [{ property: 'og:image:alt', content: imageAlt }]
             : []),
@@ -64,7 +72,15 @@ export function seo({
   ];
 
   // A noindex page has no canonical address to point search engines at.
-  const links = url && !noindex ? [{ rel: 'canonical', href: url }] : [];
+  const links = [
+    ...(url && !noindex ? [{ rel: 'canonical', href: url }] : []),
+    ...(markdown
+      ? [{ rel: 'alternate', type: 'text/markdown', href: siteUrl(markdown) }]
+      : []),
+    ...(feed
+      ? [{ rel: 'alternate', type: 'application/rss+xml', href: siteUrl(feed) }]
+      : [])
+  ];
 
   const scripts = (jsonLd ? [jsonLd].flat() : []).map((data) => ({
     type: 'application/ld+json',

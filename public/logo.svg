@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Handrail</title>
+  <rect width="64" height="64" fill="#00736c"/>
+  <path d="M0 40h18v8h18v8h28v8H0z" fill="#faf6ee"/>
+  <path d="M9 42V13h7l39 23v22" fill="none" stroke="#faf6ee" stroke-width="6" stroke-linejoin="round"/>
+</svg>

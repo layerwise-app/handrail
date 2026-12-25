@@ -2,6 +2,8 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import './design-system.css';
+@import './manual.css' layer(components);
+@import './studio.css' layer(components);
 
 @custom-variant dark (&:is(.dark *));
 
@@ -28,6 +30,7 @@
   h4,
   h5,
   h6 {
+    font-family: var(--font-display);
     font-weight: var(--font-weight-heading, 600);
   }
   html {
@@ -37,11 +40,19 @@
 
 @layer base {
   html {
-    color-scheme: light dark;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
   }
-
-  .using-mouse * {
-    outline: none !important;
+  html.dark {
+    color-scheme: dark;
+  }
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--signal-soft);
+    color: var(--ink);
   }
 }
 
